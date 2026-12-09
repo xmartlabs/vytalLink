@@ -350,8 +350,7 @@ def render_claude_bundle_setup(soup: BeautifulSoup) -> str:
     if prereqs:
         blocks.append(render_prerequisites(prereqs))
 
-    setup = soup.select_one(".setup-instructions")
-    if setup:
+    for setup in soup.select(".setup-instructions"):
         section = [f"## {text_from(setup.find('h2'))}", text_from(setup.select_one(".section-header p"))]
 
         def render_bundle_step_extra(child: Tag) -> str:

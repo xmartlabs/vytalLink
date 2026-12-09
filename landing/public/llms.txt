@@ -14,7 +14,7 @@ VytalLink is a mobile app that acts as a local MCP server, exposing health metri
 
 - [MCP Advanced Setup](https://vytallink.xmartlabs.com/mcp-setup.md): Connect any MCP-compatible AI agent to VytalLink (Claude Desktop, Cursor, VS Code, and more)
 - [ChatGPT Setup](https://vytallink.xmartlabs.com/chatgpt-setup.md): Use the VytalLink custom GPT in ChatGPT
-- [Claude Desktop Bundle Setup](https://vytallink.xmartlabs.com/claude-bundle-setup.md): Connect Claude Desktop using the pre-built one-click bundle
+- [Claude Connector and Desktop Bundle Setup](https://vytallink.xmartlabs.com/claude-bundle-setup.md): Connect Claude as a remote connector (https://api.vytallink.xmartlabs.com/connector/mcp) or use the pre-built one-click Claude Desktop bundle
 
 ## Developers
 
