@@ -58,7 +58,7 @@
   },
   "tools_generated": true,
   "compatibility": {
-    "claude_desktop": ">=0.13.0",
+    "claude_desktop": ">=18.35363.2",
     "platforms": [
       "darwin",
       "win32",
