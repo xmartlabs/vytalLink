@@ -1,4 +1,5 @@
 {
+  "manifest_version": "0.3",
   "name": "vytallink",
   "display_name": "vytalLink MCP",
   "version": "0.0.6",
@@ -16,6 +17,10 @@
   },
   "documentation": "https://vytallink.xmartlabs.com",
   "support": "https://github.com/xmartlabs/vytalLink/issues",
+  "license": "MIT",
+  "privacy_policies": [
+    "https://vytallink.xmartlabs.com/privacy"
+  ],
   "icon": "icon.png",
   "keywords": [
     "digital-health",
@@ -62,6 +67,5 @@
     "runtimes": {
       "node": ">=16.0.0"
     }
-  },
-  "dxt_version": "0.1"
+  }
 }
