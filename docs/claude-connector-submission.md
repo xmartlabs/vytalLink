@@ -49,9 +49,9 @@ Source: https://claude.com/docs/connectors/building/submission.md unless noted.
 
 ## Open questions (need a human or legal decision)
 
-1. Privacy policy says "Authentication Tokens: Expire and are deleted after 24 hours" while the connector keeps access tokens 1 hour and refresh tokens up to 30 days (`models/oauth_storage.py`). A new connector-specific retention line was added, but the 24-hour line is now inconsistent for the connector; decide the wording.
-2. The policy's "Last updated" date (April 16, 2026) was not changed; update it per your policy-change process.
-3. Policy claims "We do not store, cache, or log health data on our servers". Not fully audited by this task (no health-data persistence found in the files checked: oauth_storage, auth; request logging of tool results was not exhaustively verified). Confirm before submitting.
+1. Resolved: the privacy policy token line was rewritten to match the backend (sessions 24 h, ChatGPT/MCP access tokens within 2 h; connector access 1 h, refresh up to 30 days) and "Last updated" set to December 9, 2026. Legal should still confirm the wording.
+2. The Claude Desktop extension declares `compatibility.claude_desktop: ">=18.35363.2"`, the build it was tested on (macOS `CFBundleShortVersionString`). Confirm the version string Claude Desktop reports on Windows before relying on this floor.
+3. Policy claims "We do not store, cache, or log health data on our servers". INFO logs record only counts; `backend/vytal_mcp/websocket.py` logs full MCP WebSocket responses at DEBUG level. Confirm production runs above DEBUG (tracked as T24) before submitting.
 4. Policy does not name Claude/Anthropic explicitly in the generic AI services text; a connector-specific paragraph now does. Legal to confirm.
 5. The policy's legal framing (HIPAA statement, GDPR basis) is unchanged; whether the directory's "personal health data" disclosure needs extra review is a legal call.
 6. Should the connector be listed as Community only, or is Verified review wanted? Verified review needs a test-access email exchange.
