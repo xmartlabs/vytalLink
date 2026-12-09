@@ -155,6 +155,9 @@
                     <p>When you connect an AI tool to vytalLink, it sends requests to our server, which relays them to your phone via a secure WebSocket connection. Your phone reads the requested health data locally, and the response travels back through our server to the AI service. Our server acts only as a stateless pass-through and does not store, cache, or inspect the health data in transit.</p>
                     <p>You decide which AI service to connect and what data categories to share. Once your data reaches that service, its own privacy policy and terms apply. vytalLink has no control over how third-party AI services process, store, or use your data, and we are not responsible for their data practices. We recommend reviewing the privacy policy of any AI service before connecting it.</p>
 
+                    <h3>Claude Connector</h3>
+                    <p>If you add vytalLink to Claude as a connector, Claude signs you in with OAuth 2.0 using the Word and Code from the vytalLink app. Claude's requests reach our server over HTTPS and follow the same relay path described above: your phone reads the requested health data (for example steps, heart rate, sleep, or workouts, depending on what you ask) and the response is returned to Claude through our server. The sign-in credentials the connector needs (access and refresh tokens) are kept in server memory only and are discarded when the service restarts or your phone reconnects. Once the data reaches Claude, Anthropic's own privacy policy and terms apply.</p>
+
                     <h3>Firebase (Google)</h3>
                     <p>We use the following Firebase services, operated by Google LLC:</p>
                     <ul>
@@ -221,6 +224,7 @@
                     <ul>
                         <li><strong>Health Data:</strong> Never stored on our servers; remains on your device until you delete it or uninstall the app</li>
                         <li><strong>Session Data:</strong> Cleared immediately after AI communication sessions end</li>
+                        <li><strong>Claude Connector Sign-in:</strong> OAuth access tokens (valid for 1 hour) and refresh tokens (valid for up to 30 days) are held in server memory only and are never written to disk</li>
                         <li><strong>Authentication Tokens:</strong> Expire and are deleted after 24 hours</li>
                         <li><strong>Analytics Data:</strong> Anonymized analytics data is retained by Firebase for up to 14 months, then automatically deleted</li>
                         <li><strong>Crash Reports:</strong> Retained for up to 90 days, then automatically deleted</li>

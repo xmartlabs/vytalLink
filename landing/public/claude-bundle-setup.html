@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
-    <meta name="description" content="One-click Claude Desktop bundle setup for the vytalLink MCP server.">
+    <meta name="description" content="Add vytalLink as a Claude connector or install the one-click Claude Desktop bundle.">
     <meta name="keywords" content="Claude Desktop, MCP bundle, vytalLink, health data, AI integration">
     <meta name="author" content="Xmartlabs">
     
@@ -69,7 +69,7 @@
                     <span class="brand-mark brand-mark--claude brand-mark--xl" aria-hidden="true"></span>
                 </div>
                 <h1>Claude Desktop Bundle Setup</h1>
-                <p>Install vytalLink in Claude Desktop with one double-click</p>
+                <p>Connect vytalLink to Claude as a remote connector, or install it in Claude Desktop with one double-click</p>
                 <div class="supported-clients">
                     <div class="client-badge">
                         <i class="fas fa-brain"></i>
@@ -84,6 +84,67 @@
                         <span>Secure Auth</span>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Claude connector (remote MCP) -->
+    <section class="setup-instructions connector-setup" id="claude-connector">
+        <div class="container">
+            <div class="section-header">
+                <h2>Add vytalLink as a Claude connector</h2>
+                <p>Use vytalLink in Claude on the web, desktop, and mobile without installing anything</p>
+            </div>
+
+            <div class="setup-steps single-column">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Get your Word + Code in the mobile app</h3>
+                        <p>Install the <a href="https://apps.apple.com/app/id6752308627" target="_blank" rel="noopener noreferrer">vytalLink app</a> (also on <a href="https://play.google.com/store/apps/details?id=com.xmartlabs.vytallink" target="_blank" rel="noopener noreferrer">Google Play</a>), grant access to your health data, and open the connection screen. Keep the app open while you chat.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Add the custom connector in Claude</h3>
+                        <p>In Claude, open <strong>Customize → Connectors</strong>, choose <strong>Add custom connector</strong>, and enter this remote MCP server URL:</p>
+                        <div class="code-block">
+                            <pre><code>https://api.vytallink.xmartlabs.com/connector/mcp</code></pre>
+                        </div>
+                        <p>Connectors added on the web are also available in Claude Desktop and the mobile apps. On Team and Enterprise plans an Owner adds the connector for the organization.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Sign in with Word + Code</h3>
+                        <p>Click <strong>Connect</strong>. Claude opens the vytalLink sign-in page; enter the Word and Code shown in the mobile app and approve the request. Claude can then call vytalLink on your behalf.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Ask about your health data</h3>
+                        <p>Turn the connector on from <strong>+ → Connectors</strong> in a chat and ask, for example, "How did I sleep over the last two weeks?". Claude asks for approval before the first call.</p>
+                        <div class="cursor-note">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Available tools: <code>get_health_metrics</code> (raw metrics for a date range), <code>get_summary</code> (aggregated summaries), and <code>get_api_docs</code> (documentation of the metrics and units, works before you sign in). All of them are read-only.</span>
+                        </div>
+                        <div class="cursor-note">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Signing in again: your sign-in is held in server memory only. If you reconnect your phone to vytalLink or the service restarts, Claude shows <strong>Reconnect</strong>; sign in again with a fresh Word + Code.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bundle-alternative">
+                <i class="fas fa-tools"></i>
+                <p>Prefer a local install in Claude Desktop? Use the one-click extension (<code>.mcpb</code> bundle) below.</p>
             </div>
         </div>
     </section>
