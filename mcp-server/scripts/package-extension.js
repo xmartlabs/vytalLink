@@ -99,6 +99,21 @@ async function packageExtension() {
     scratch.push(dir);
     return dir;
   };
+  const cleanupScratch = () => {
+    for (const dir of scratch) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  // finally blocks do not run on signals: clean scratch dirs and stop the
+  // smoke-test server here. Nothing has been written to dist/ before the
+  // smoke test passes, so an interrupted run leaves no partial bundle.
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, () => {
+      activeChild?.kill();
+      cleanupScratch();
+      process.exit(signal === 'SIGINT' ? 130 : 143);
+    });
+  }
 
   try {
     // Pack from a staging copy so the bundle always carries production
@@ -111,32 +126,33 @@ async function packageExtension() {
     });
 
     console.log('Installing production dependencies in staging dir...');
-    execFileSync('npm', ['ci', '--omit=dev', '--no-audit', '--no-fund'], {
-      cwd: stagingDir,
-      stdio: 'inherit',
-    });
+    runTool('npm', ['ci', '--omit=dev', '--no-audit', '--no-fund'], { cwd: stagingDir });
 
     const stagedOutput = path.join(makeTemp('vytallink-mcpb-out-'), 'vytallink-mcp-server.mcpb');
     console.log(`Running: mcpb pack in ${stagingDir}`);
-    execFileSync('npx', ['--yes', '@anthropic-ai/mcpb', 'pack', '.', stagedOutput], {
-      cwd: stagingDir,
-      stdio: 'inherit',
-    });
+    runTool('npx', ['--yes', '@anthropic-ai/mcpb', 'pack', '.', stagedOutput], { cwd: stagingDir });
 
-    fs.mkdirSync(distDir, { recursive: true });
-    fs.copyFileSync(stagedOutput, finalMcpbFile);
-
+    // Verify the staged bundle in its temp location; publish only afterwards.
     console.log('Smoke-testing the bundle...');
     const unpackDir = makeTemp('vytallink-mcpb-smoke-');
-    execFileSync('unzip', ['-q', finalMcpbFile, '-d', unpackDir], { stdio: 'inherit' });
+    // `tar` (bsdtar on macOS and Windows 10+, GNU tar elsewhere) reads zip
+    // archives, so no external `unzip` is needed.
+    execFileSync('tar', ['-xf', stagedOutput, '-C', unpackDir], { stdio: 'inherit' });
     const entryPoint = JSON.parse(
       fs.readFileSync(path.join(unpackDir, 'manifest.json'), 'utf-8'),
     ).server.entry_point;
+    await smokeTestBundle(unpackDir, entryPoint);
+
+    // Publish via a temp name + rename so dist/ never holds a partial file.
+    // On any earlier failure a previous dist bundle is kept untouched: it was
+    // verified when it was built.
+    fs.mkdirSync(distDir, { recursive: true });
+    const publishTmp = `${finalMcpbFile}.tmp`;
     try {
-      await smokeTestBundle(unpackDir, entryPoint);
-    } catch (smokeError) {
-      fs.rmSync(finalMcpbFile, { force: true });
-      throw smokeError;
+      fs.copyFileSync(stagedOutput, publishTmp);
+      fs.renameSync(publishTmp, finalMcpbFile);
+    } finally {
+      fs.rmSync(publishTmp, { force: true });
     }
 
     const sizeInMB = (fs.statSync(finalMcpbFile).size / (1024 * 1024)).toFixed(1);
@@ -147,10 +163,20 @@ async function packageExtension() {
     console.error('Packaging failed:', error.message);
     process.exitCode = 1;
   } finally {
-    for (const dir of scratch) {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
+    cleanupScratch();
   }
+}
+
+let activeChild = null;
+
+/**
+ * Runs npm/npx. On Windows they are `.cmd` shims that need a shell; args with
+ * spaces are quoted because Node does not escape them when `shell` is true.
+ */
+function runTool(command, args, options) {
+  const isWin = process.platform === 'win32';
+  const finalArgs = isWin ? args.map((a) => (/[\s]/.test(a) ? `"${a}"` : a)) : args;
+  execFileSync(command, finalArgs, { ...options, stdio: 'inherit', shell: isWin });
 }
 
 /**
@@ -173,11 +199,12 @@ async function smokeTestBundle(dir, entryPoint) {
   await new Promise((resolve) => stub.listen(0, '127.0.0.1', resolve));
   const baseUrl = `http://127.0.0.1:${stub.address().port}`;
 
-  const child = spawn('node', [entryPoint], {
+  const child = spawn(process.execPath, [entryPoint], {
     cwd: dir,
     env: { ...process.env, VYTALLINK_BASE_URL: baseUrl },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
+  activeChild = child;
   let stdout = '';
   let stderr = '';
   child.stderr.on('data', (d) => { stderr += d; });
@@ -185,10 +212,14 @@ async function smokeTestBundle(dir, entryPoint) {
   try {
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('timed out after 10 s')), 10000);
-      child.on('exit', (code) => {
+      const fail = (err) => {
         clearTimeout(timer);
-        reject(new Error(`server exited early (code ${code})`));
-      });
+        reject(err);
+      };
+      child.on('exit', (code) => fail(new Error(`server exited early (code ${code})`)));
+      // Spawn failure, or EPIPE when the server dies before reading stdin.
+      child.on('error', (err) => fail(new Error(`server process error: ${err.message}`)));
+      child.stdin.on('error', (err) => fail(new Error(`server stdin error: ${err.message}`)));
       child.stdout.on('data', (d) => {
         stdout += d;
         for (const line of stdout.split('\n')) {
@@ -219,6 +250,7 @@ async function smokeTestBundle(dir, entryPoint) {
   } finally {
     child.removeAllListeners('exit');
     child.kill();
+    activeChild = null;
     stub.close();
   }
 }
