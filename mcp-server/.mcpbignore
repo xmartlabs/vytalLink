@@ -1,7 +1,7 @@
 # Files excluded from the .mcpb bundle built by `npm run mcpb:package`.
 # Build tooling and npm-only files are not needed at runtime.
-scripts/
-dist/
+/scripts/
+/dist/
 *.mcpb
 .npmignore
 PUBLISHING.md
