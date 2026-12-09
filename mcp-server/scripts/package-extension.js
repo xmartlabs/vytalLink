@@ -8,6 +8,21 @@ import fs from 'node:fs';
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = path.join(path.dirname(__filename), '..');
 
+// The .mcpb is a zip archive. Prefer `unzip` (common on Linux and macOS);
+// fall back to `tar`, which reads zip only as bsdtar (macOS, Windows 10+).
+// GNU tar cannot read zip, so Linux hosts need `unzip` installed.
+function extractZip(archive, destDir) {
+  try {
+    execFileSync('unzip', ['-q', archive, '-d', destDir], { stdio: 'inherit' });
+    return;
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      throw error;
+    }
+  }
+  execFileSync('tar', ['-xf', archive, '-C', destDir], { stdio: 'inherit' });
+}
+
 async function packageExtension() {
   console.log('📦 Packaging vytalLink MCP extension...');
   
@@ -135,9 +150,7 @@ async function packageExtension() {
     // Verify the staged bundle in its temp location; publish only afterwards.
     console.log('Smoke-testing the bundle...');
     const unpackDir = makeTemp('vytallink-mcpb-smoke-');
-    // `tar` (bsdtar on macOS and Windows 10+, GNU tar elsewhere) reads zip
-    // archives, so no external `unzip` is needed.
-    execFileSync('tar', ['-xf', stagedOutput, '-C', unpackDir], { stdio: 'inherit' });
+    extractZip(stagedOutput, unpackDir);
     const entryPoint = JSON.parse(
       fs.readFileSync(path.join(unpackDir, 'manifest.json'), 'utf-8'),
     ).server.entry_point;
