@@ -48,7 +48,6 @@ async function main() {
 
   runSips(['-c', '512', '512', paths.sourceIcon, '--out', paths.tempIcon]);
 
-  runSips(['-z', '256', '256', paths.tempIcon]);
   runSips(['-s', 'format', 'png', paths.tempIcon, '--out', paths.targetIcon]);
 
   await cleanup();

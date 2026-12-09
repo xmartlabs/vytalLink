@@ -57,22 +57,20 @@ Use the flow that matches your target, or run both when shipping a coordinated r
 8. Share the release (Slack, changelog, or GitHub release) and update any documentation that references the new version.
 
 ## Claude Desktop Bundle Steps (`.mcpb`)
-1. Ensure you are on the desired commit (usually after completing the npm release steps) and dependencies are installed:
+1. Ensure you are on the desired commit (usually after completing the npm release steps):
    ```bash
    git checkout main
    cd mcp-server
-   npm install
    ```
 2. Build the Claude Desktop bundle:
    ```bash
    npm run mcpb:package
    ```
-   This generates `mcp-server.mcpb` in the repository root.
+   The script copies the package to a temp dir, runs `npm ci --omit=dev` there (your local `node_modules` is not used or modified), packs it with `mcpb pack`, and smoke-tests the packed bundle before publishing it. The test extracts the bundle with `unzip`, or with `tar` when `unzip` is missing (only bsdtar reads zip: macOS and Windows 10+), starts the server over stdio, and requires an `initialize` result against a local stub backend. Only after it passes is the bundle copied to `dist/vytallink-mcp-server.mcpb`; on failure the script prints the server's stderr, cleans up, exits non-zero, and leaves any previous `dist` bundle untouched. Prerequisites: `node`, `npm`/`npx`, and `unzip` on `PATH` (on macOS and Windows 10+ the built-in `tar` works instead; GNU tar on Linux cannot read zip).
 3. Verify the bundle contents when needed:
    ```bash
-   unzip -l ../mcp-server.mcpb | head
+   unzip -l dist/vytallink-mcp-server.mcpb | grep -E "manifest.json|node_modules/(node-fetch|@modelcontextprotocol/sdk)/package.json"
    ```
-   Confirm the manifest and server assets are present.
 4. Distribute the `.mcpb` file alongside release notes or through the appropriate internal channel for Claude Desktop users.
 
 ## Troubleshooting
