@@ -23,6 +23,9 @@ function extractZip(archive, destDir) {
   execFileSync('tar', ['-xf', archive, '-C', destDir], { stdio: 'inherit' });
 }
 
+// Server process spawned by the smoke test; signal handlers kill it on abort.
+let activeChild = null;
+
 async function packageExtension() {
   console.log('📦 Packaging vytalLink MCP extension...');
   
@@ -180,7 +183,6 @@ async function packageExtension() {
   }
 }
 
-let activeChild = null;
 
 /**
  * Runs npm/npx. On Windows they are `.cmd` shims that need a shell; args with
